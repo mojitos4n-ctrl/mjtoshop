@@ -665,7 +665,7 @@ function renderSetCard(){
   $('#search').hidden = true; $('#emptyGrid').hidden = true;
   $('#grid').innerHTML = '<li class="card setcard' + (ok ? '' : ' soldout') + '" data-set="1">' +
     '<div class="cbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="l">' + esc(t('setTag')) + '</span></div>' +
-    '<div class="media static"><img src="' + src('img/set.webp') + '" alt="">' + (ok ? '' : '<span class="badge sold">' + esc(t('sold')) + '</span>') + '</div>' +
+    '<button class="media" type="button" data-open="' + SETID + '" aria-label="' + esc(t('viewPhotos') + t('setName')) + '"><img src="' + src('img/set.webp') + '" alt="">' + (ok ? '' : '<span class="badge sold">' + esc(t('sold')) + '</span>') + '' + ZOOM + '</button>' +
     '<div class="info"><div class="name">' + esc(t('setName')) + '</div>' +
     '<div class="price">' + fmt(total) + ' · ' + esc(t('setFree')) + '</div><small class="inc">' + esc(t('setInc')) + '</small>' +
     (ok ? '<div class="stepper"><button type="button" data-setact="-1" aria-label="' + esc(t('decrease') + t('setName')) + '">−</button><output aria-live="polite">0</output>' +
@@ -777,32 +777,35 @@ function summaryText(){
 
 /* photo viewer */
 let lbId = null, lbLast = null;
+const SETID = '__set';
+const lbItem = id => id === SETID ? { id: SETID, name: { en: t('setName'), th: t('setName') }, photos: ['img/set.webp'], price: CONFIG.promo.setPrice, unit: { en: 'set', th: 'เซ็ต' }, status: setAvail() ? null : 'sold' } : byId[id];
 const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function lbIndex(){ const tk = $('#lbTrack'); return tk.clientWidth ? Math.round(tk.scrollLeft / tk.clientWidth) : 0; }
 function lbGo(i){
-  const tk = $('#lbTrack'), n = byId[lbId].photos.length;
+  const tk = $('#lbTrack'), n = lbItem(lbId).photos.length;
   i = Math.max(0, Math.min(n - 1, i));
   tk.scrollTo({ left: i * tk.clientWidth, behavior: reduceMotion() ? 'auto' : 'smooth' });
 }
 function lbSync(){
   if (!lbId) return;
-  const n = byId[lbId].photos.length, i = lbIndex();
+  const n = lbItem(lbId).photos.length, i = lbIndex();
   $('#lbCount').textContent = n > 1 ? (i + 1) + ' / ' + n : '';
   document.querySelectorAll('#lbDots button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
 }
 function renderLbFoot(){
   if (!lbId) return;
-  const x = byId[lbId], n = esc(tr(x.name));
+  const x = lbItem(lbId), n = esc(tr(x.name)), isSet = x.id === SETID, q = isSet ? calcCart().setN : (qty[x.id] || 0);
+  const attr = isSet ? ['data-setact="-1"', 'data-setact="1"'] : ['data-act="minus" data-id="' + x.id + '"', 'data-act="plus" data-id="' + x.id + '"'];
   $('#lbFoot').innerHTML =
     '<div class="lb-info"><div class="lb-name">' + n + (x.status === 'pre' ? '<span class="tagpre">' + esc(t('pre')) + '</span>' : '') + (x.status === 'sold' ? '<span class="tagpre" style="background:var(--ink)">' + esc(t('sold')) + '</span>' : '') + '</div>' +
     '<div class="lb-price">' + fmt(x.price) + ' / ' + esc(tr(x.unit)) + '</div></div>' +
     (x.status === 'sold' ? '<div class="soldbar">' + esc(t('sold')) + '</div>' :
-    '<div class="stepper"><button type="button" data-act="minus" data-id="' + x.id + '" aria-label="' + esc(t('decrease') + tr(x.name)) + '"' + ((qty[x.id] || 0) === 0 ? ' disabled' : '') + '>−</button>' +
-    '<output>' + (qty[x.id] || 0) + '</output>' +
-    '<button type="button" class="plus" data-act="plus" data-id="' + x.id + '" aria-label="' + esc(t('increase') + tr(x.name)) + '"' + (isClosed() ? ' disabled' : '') + '>+</button></div>');
+    '<div class="stepper"><button type="button" ' + attr[0] + ' aria-label="' + esc(t('decrease') + tr(x.name)) + '"' + (q === 0 ? ' disabled' : '') + '>−</button>' +
+    '<output>' + q + '</output>' +
+    '<button type="button" class="plus" ' + attr[1] + ' aria-label="' + esc(t('increase') + tr(x.name)) + '"' + (isClosed() ? ' disabled' : '') + '>+</button></div>');
 }
 function openLb(id){
-  const x = byId[id]; if (!x) return;
+  const x = lbItem(id); if (!x) return;
   lbId = id; lbLast = document.activeElement;
   const many = x.photos.length > 1;
   $('#lbTrack').innerHTML = x.photos.map((p, i) =>
@@ -988,7 +991,7 @@ function applySheet(rows){
   if (!list.length) return false;
   setItems(list); Object.assign(SHOP, shop);
   Object.keys(qty).forEach(k => { if (!byId[k] || byId[k].status === 'sold') delete qty[k]; });
-  if (lbId && !byId[lbId]) closeLb();
+  if (lbId && lbId !== SETID && !byId[lbId]) closeLb();
   if (activeSub !== 'all' && !subsOf(active).some(x => x.id === activeSub)) activeSub = 'all';
   renderTabs(); renderSubs(); renderGrid(); refresh();
   return true;
