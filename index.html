@@ -229,6 +229,10 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
 .lb-price{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .lb-foot .stepper{width:140px;flex:none;margin-top:0}
 .closed{margin:22px 0 0;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:12px 14px;font-weight:600;box-shadow:5px 5px 0 var(--y)}
+.round{margin:18px 0 0;border:2px solid var(--ink);background:var(--surface);padding:10px 14px;font-weight:600;box-shadow:4px 4px 0 var(--y)}
+.round[hidden]{display:none!important}
+.round b{display:block;font-family:var(--font-display);font-size:1rem}
+.round span{display:block;overflow-wrap:anywhere;font-size:.9rem}
 .closed[hidden]{display:none!important}
 .closed b{display:block;font-family:var(--font-display);font-size:1.05rem;color:var(--y)}
 .closed span{display:block;overflow-wrap:anywhere}
@@ -272,6 +276,7 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
       <ol class="how" id="how"></ol>
     </div>
     <div class="closed" id="closedBar" hidden></div>
+    <div class="round" id="roundBar" hidden></div>
   </header>
   <div class="tabs-band">
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -326,7 +331,7 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
         <div style="margin-top:10px"><button class="btn small" id="clearCart" type="button" data-i18n="clearCart"></button></div>
       </div>
 
-      <div class="sec"><h3 data-i18n="hShip"></h3><div id="ship"></div></div>
+      <div class="sec"><h3 data-i18n="hShip"></h3><div id="ship"></div><p class="hint" id="roundNote" hidden></p></div>
 
       <div class="sec"><h3 data-i18n="hDetails"></h3>
         <label class="fld" for="fName"><span data-i18n="fName"></span><input id="fName" type="text" autocomplete="name"><small class="err" hidden data-i18n="required"></small></label>
@@ -399,7 +404,7 @@ const CONFIG = {
     { q: { en: 'Payment', th: 'การชำระเงิน' },
       a: { en: 'Pay through Gank for exactly the total shown. The price already includes the payment platform fee. Then send your order summary and a screenshot of the payment.', th: 'ชำระผ่าน Gank ตามยอดรวมที่แสดง ราคารวมค่าธรรมเนียมระบบชำระเงินแล้ว จากนั้นส่งสรุปออเดอร์และรูปหลักฐานการชำระเงิน' } },
     { q: { en: 'Shipping time', th: 'ระยะเวลาจัดส่ง' },
-      a: { en: 'We ship within 2 business days after your payment is checked. Registered mail takes about 3–5 days and EMS about 1–3 days.', th: 'จัดส่งภายใน 2 วันทำการหลังตรวจสอบการชำระเงิน ไปรษณีย์ลงทะเบียนประมาณ 3–5 วัน EMS ประมาณ 1–3 วัน' } },
+      a: { en: 'We ship in rounds. Every order placed before a round closes is packed and shipped together on that round\'s ship date, shown at the top of the shop. After shipping, registered mail takes about 3–5 days and EMS about 1–3 days.', th: 'ร้านจัดส่งเป็นรอบ ทุกออเดอร์ที่สั่งก่อนปิดรอบจะแพ็กและส่งพร้อมกันในวันจัดส่งของรอบนั้น (ดูได้ที่ด้านบนของหน้าร้าน) หลังจัดส่ง ไปรษณีย์ลงทะเบียนใช้เวลาประมาณ 3–5 วัน EMS ประมาณ 1–3 วัน' } },
     { q: { en: 'Order confirmation', th: 'การยืนยันออเดอร์' },
       a: { en: 'We reply to every order by email or X within {h} hours.', th: 'ร้านตอบกลับทุกออเดอร์ทางอีเมลหรือ X ภายใน {h} ชั่วโมง' } },
     { q: { en: 'Pre-orders', th: 'พรีออเดอร์' },
@@ -452,12 +457,12 @@ const TEXT = {
   en: {
     kicker: 'Mojito fan goods', tagline: 'Stickers and keychains', langLabel: 'Language',
     howTitle: 'How to order',
-    how: h => ['Pick your designs and quantities.', 'Fill in your shipping details and pay the total via Gank.', 'Send the order summary and a screenshot of your payment by email or X (DM).', 'We confirm within ' + h + ' hours, then ship.'],
+    how: (h, d) => ['Pick your designs and quantities.', 'Fill in your shipping details and pay the total via Gank.', 'Send the order summary and a screenshot of your payment by email or X (DM).', d ? 'We confirm within ' + h + ' hours and ship all orders of this round together on ' + d + '.' : 'We confirm within ' + h + ' hours, then ship.'],
     all: 'All', per: ' per ', viewCart: 'View cart', cartTitle: 'Your cart', closeCart: 'Close cart', noItems: 'No items yet', orderNo: 'Order no.',
     barSel: n => n + (n === 1 ? ' item' : ' items') + ' selected (shipping not included)',
     search: 'Search design name', noResults: 'No designs match your search.',
     closedTitle: 'Orders are closed for now', reopens: d => 'Reopens on ' + d, closedShort: 'Orders closed for now', browseOnly: 'You can still look around.',
-    sold: 'Sold out', setTab: 'Set', setFree: 'free shipping', setTitle: 'Set of 3 · free shipping', setSub: 'mjto die-cut + sticker sheet + keychain for ฿235 (save ฿15)', setName: 'mjto set', setTag: 'Set', setInc: 'Includes: mjto die-cut, sticker sheet, keychain', congrats: (d, f) => 'Congrats! Promo applied: you save ' + fmt(d) + (f ? ' and shipping is free.' : '.'), congratsShip: 'Congrats! Shipping is free.', preTabTitle: 'All pre-order items', preTabSub: 'From every category · ships after production is finished', pre: 'Pre-order', viewPhotos: 'View photos of ', photoN: 'Photo ', photosLabel: 'Photos', closePhotos: 'Close photos', prevPhoto: 'Previous photo', nextPhoto: 'Next photo',
+    sold: 'Sold out', setTab: 'Set', roundTitle: 'Current order round', roundCut: d => 'Order by ' + d, roundShips: d => 'All orders ship together on ' + d, roundClosed: 'This round is closed', setFree: 'free shipping', setTitle: 'Set of 3 · free shipping', setSub: 'mjto die-cut + sticker sheet + keychain for ฿235 (save ฿15)', setName: 'mjto set', setTag: 'Set', setInc: 'Includes: mjto die-cut, sticker sheet, keychain', congrats: (d, f) => 'Congrats! Promo applied: you save ' + fmt(d) + (f ? ' and shipping is free.' : '.'), congratsShip: 'Congrats! Shipping is free.', preTabTitle: 'All pre-order items', preTabSub: 'From every category · ships after production is finished', pre: 'Pre-order', viewPhotos: 'View photos of ', photoN: 'Photo ', photosLabel: 'Photos', closePhotos: 'Close photos', prevPhoto: 'Previous photo', nextPhoto: 'Next photo',
     hItems: 'Items', hShip: 'Shipping method', hDetails: 'Shipping details', hAmount: 'Amount to pay', hTransfer: 'Pay via Gank', hProof: 'After you pay',
     hHow: 'How to order', hSummary: 'Order summary', hSend: 'Send it to',
     fName: 'Recipient name', fPhone: 'Phone number', fAddr: 'Shipping address (include postal code)', fNote: 'Note (optional)', fGank: 'Your name on Gank', fRef: 'Payment time or reference (optional)', required: 'Required',
@@ -470,23 +475,23 @@ const TEXT = {
     step1: 'Check your items and fill in your shipping details.',
     step2: 'Open Gank and pay exactly the total above.',
     step3: 'Enter your Gank name, copy the order summary and send it with a screenshot of your payment, by email or X (DM).',
-    step4: h => 'We confirm within ' + h + ' hours, then ship.',
+    step4: (h, d) => d ? 'We confirm within ' + h + ' hours and ship all orders of this round together on ' + d + '.' : 'We confirm within ' + h + ' hours, then ship.',
     infoTitle: 'Shop info', contactLabel: 'Contact',
     copy: 'Copy', copySummary: 'Copy order summary', openX: 'Open X', email: 'Email', xdm: 'X (DM)', accName: 'Account name',
     copied: 'Copied', copiedSummary: 'Order summary copied. Send it with your payment screenshot.', holdCopy: 'Press and hold the text to copy',
     decrease: 'Decrease quantity of ', increase: 'Increase quantity of ',
-    s: { order: 'Order from ', no: 'Order no.', items: 'Items', none: '(no items yet)', preTag: ' [pre-order]', itemsTotal: 'Items total', shipping: 'Shipping', total: 'Total transferred', discount: 'Discount', free: 'Free', gank: 'Gank name', ref: 'Paid at / reference',
+    s: { order: 'Order from ', no: 'Order no.', items: 'Items', none: '(no items yet)', preTag: ' [pre-order]', itemsTotal: 'Items total', shipping: 'Shipping', total: 'Total transferred', discount: 'Discount', round: 'Ship round', free: 'Free', gank: 'Gank name', ref: 'Paid at / reference',
          recipient: 'Recipient', phone: 'Phone', address: 'Address', note: 'Note', slip: 'Gank payment screenshot attached.' }
   },
   th: {
     kicker: 'สินค้าจากโมจิโต้', tagline: 'สติกเกอร์และพวงกุญแจ', langLabel: 'ภาษา',
     howTitle: 'วิธีสั่งซื้อ',
-    how: h => ['เลือกลายและจำนวนที่ต้องการ', 'กรอกข้อมูลจัดส่งและชำระเงินตามยอดรวมผ่าน Gank', 'ส่งสรุปออเดอร์พร้อมรูปหลักฐานการชำระเงินทางอีเมลหรือ X (DM)', 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง แล้วจัดส่ง'],
+    how: (h, d) => ['เลือกลายและจำนวนที่ต้องการ', 'กรอกข้อมูลจัดส่งและชำระเงินตามยอดรวมผ่าน Gank', 'ส่งสรุปออเดอร์พร้อมรูปหลักฐานการชำระเงินทางอีเมลหรือ X (DM)', d ? 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง และจัดส่งพร้อมกันทุกออเดอร์ของรอบนี้วันที่ ' + d : 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง แล้วจัดส่ง'],
     all: 'ทั้งหมด', per: ' ต่อ', viewCart: 'ดูตะกร้า', cartTitle: 'ตะกร้าของคุณ', closeCart: 'ปิดตะกร้า', noItems: 'ยังไม่ได้เลือกสินค้า', orderNo: 'เลขออเดอร์',
     barSel: n => 'เลือกแล้ว ' + n + ' ชิ้น (ยังไม่รวมค่าส่ง)',
     search: 'ค้นหาชื่อลาย', noResults: 'ไม่พบลายที่ค้นหา',
     closedTitle: 'ร้านปิดรับออเดอร์ชั่วคราว', reopens: d => 'เปิดรับออเดอร์อีกครั้ง ' + d, closedShort: 'ปิดรับออเดอร์ชั่วคราว', browseOnly: 'ดูสินค้าได้ตามปกติ',
-    sold: 'หมด', setTab: 'เซ็ต', setFree: 'ส่งฟรี', setTitle: 'เซ็ต 3 อย่าง · ส่งฟรี', setSub: 'สติกเกอร์ไดคัท mjto + สติกเกอร์แผ่น + พวงกุญแจ 235 บาท (ประหยัด 15 บาท)', setName: 'เซ็ต mjto', setTag: 'เซ็ต', setInc: 'ในเซ็ต: สติกเกอร์ไดคัท mjto, สติกเกอร์แผ่น, พวงกุญแจ', congrats: (d, f) => 'ยินดีด้วย! ได้ส่วนลด ' + fmt(d) + (f ? ' และส่งฟรี' : ''), congratsShip: 'ยินดีด้วย! ได้ส่งฟรี', preTabTitle: 'สินค้าพรีออเดอร์ทั้งหมด', preTabSub: 'จากทุกหมวด · จัดส่งหลังผลิตเสร็จ', pre: 'พรีออเดอร์', viewPhotos: 'ดูรูปของ ', photoN: 'รูปที่ ', photosLabel: 'รูปสินค้า', closePhotos: 'ปิดรูป', prevPhoto: 'รูปก่อนหน้า', nextPhoto: 'รูปถัดไป',
+    sold: 'หมด', setTab: 'เซ็ต', roundTitle: 'รอบสั่งซื้อตอนนี้', roundCut: d => 'สั่งได้ถึงวันที่ ' + d, roundShips: d => 'จัดส่งพร้อมกันทุกออเดอร์วันที่ ' + d, roundClosed: 'รอบนี้ปิดรับออเดอร์แล้ว', setFree: 'ส่งฟรี', setTitle: 'เซ็ต 3 อย่าง · ส่งฟรี', setSub: 'สติกเกอร์ไดคัท mjto + สติกเกอร์แผ่น + พวงกุญแจ 235 บาท (ประหยัด 15 บาท)', setName: 'เซ็ต mjto', setTag: 'เซ็ต', setInc: 'ในเซ็ต: สติกเกอร์ไดคัท mjto, สติกเกอร์แผ่น, พวงกุญแจ', congrats: (d, f) => 'ยินดีด้วย! ได้ส่วนลด ' + fmt(d) + (f ? ' และส่งฟรี' : ''), congratsShip: 'ยินดีด้วย! ได้ส่งฟรี', preTabTitle: 'สินค้าพรีออเดอร์ทั้งหมด', preTabSub: 'จากทุกหมวด · จัดส่งหลังผลิตเสร็จ', pre: 'พรีออเดอร์', viewPhotos: 'ดูรูปของ ', photoN: 'รูปที่ ', photosLabel: 'รูปสินค้า', closePhotos: 'ปิดรูป', prevPhoto: 'รูปก่อนหน้า', nextPhoto: 'รูปถัดไป',
     hItems: 'รายการสินค้า', hShip: 'วิธีจัดส่ง', hDetails: 'ข้อมูลจัดส่ง', hAmount: 'ยอดที่ต้องชำระ', hTransfer: 'ชำระเงินผ่าน Gank', hProof: 'หลังชำระเงินแล้ว',
     hHow: 'วิธีสั่งซื้อ', hSummary: 'สรุปออเดอร์', hSend: 'ส่งออเดอร์ที่',
     fName: 'ชื่อผู้รับ', fPhone: 'เบอร์โทร', fAddr: 'ที่อยู่จัดส่ง (พร้อมรหัสไปรษณีย์)', fNote: 'หมายเหตุ (ไม่บังคับ)', fGank: 'ชื่อของคุณบน Gank', fRef: 'เวลาที่ชำระหรือเลขอ้างอิง (ไม่บังคับ)', required: 'จำเป็นต้องกรอก',
@@ -499,12 +504,12 @@ const TEXT = {
     step1: 'ตรวจรายการสินค้าและกรอกข้อมูลจัดส่ง',
     step2: 'เปิด Gank แล้วชำระตามยอดรวมด้านบน',
     step3: 'กรอกชื่อบน Gank คัดลอกสรุปออเดอร์ แล้วส่งพร้อมรูปหลักฐานการชำระเงินทางอีเมลหรือ X (DM)',
-    step4: h => 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง แล้วจัดส่ง',
+    step4: (h, d) => d ? 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง และจัดส่งพร้อมกันทุกออเดอร์ของรอบนี้วันที่ ' + d : 'ร้านยืนยันภายใน ' + h + ' ชั่วโมง แล้วจัดส่ง',
     infoTitle: 'ข้อมูลร้าน', contactLabel: 'ติดต่อ',
     copy: 'คัดลอก', copySummary: 'คัดลอกสรุปออเดอร์', openX: 'เปิด X', email: 'อีเมล', xdm: 'X (DM)', accName: 'ชื่อบัญชี',
     copied: 'คัดลอกแล้ว', copiedSummary: 'คัดลอกสรุปออเดอร์แล้ว ส่งพร้อมรูปหลักฐานการชำระเงินได้เลย', holdCopy: 'กดค้างที่ข้อความเพื่อคัดลอก',
     decrease: 'ลดจำนวน ', increase: 'เพิ่มจำนวน ',
-    s: { order: 'สั่งซื้อจาก ', no: 'เลขออเดอร์', items: 'รายการ', none: '(ยังไม่ได้เลือกสินค้า)', preTag: ' [พรีออเดอร์]', itemsTotal: 'ค่าสินค้า', shipping: 'ค่าส่ง', total: 'ยอดโอนรวม', discount: 'ส่วนลด', free: 'ฟรี', gank: 'ชื่อ Gank', ref: 'เวลาชำระ/เลขอ้างอิง',
+    s: { order: 'สั่งซื้อจาก ', no: 'เลขออเดอร์', items: 'รายการ', none: '(ยังไม่ได้เลือกสินค้า)', preTag: ' [พรีออเดอร์]', itemsTotal: 'ค่าสินค้า', shipping: 'ค่าส่ง', total: 'ยอดโอนรวม', discount: 'ส่วนลด', round: 'รอบจัดส่ง', free: 'ฟรี', gank: 'ชื่อ Gank', ref: 'เวลาชำระ/เลขอ้างอิง',
          recipient: 'ผู้รับ', phone: 'เบอร์โทร', address: 'ที่อยู่', note: 'หมายเหตุ', slip: 'แนบรูปหลักฐานการชำระเงินจาก Gank แล้ว' }
   }
 };
@@ -588,16 +593,38 @@ function feeFor(m){
 }
 const shipFee = () => feeFor(methodOf(shipId)) || 0;
 function untilDate(){ return SHOP.until ? new Date(SHOP.until + 'T00:00:00+07:00') : null; }
-function isClosed(){ if (sheetPending) return true; if (!SHOP.closed) return false; const u = untilDate(); return !(u && !isNaN(u) && new Date() >= u); }
+const fmtDay = iso => new Date(iso + 'T00:00:00+07:00').toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' });
+function reopened(){ const u = untilDate(); return !!(u && !isNaN(u) && new Date() >= u); }
+function manualClosed(){ return !!SHOP.closed && !reopened(); }
+/* A round closes at the end of its cutoff day (Bangkok time). A later reopen date, or clearing the cutoff, starts the next round. */
+function roundOver(){ if (!SHOP.cutoff) return false; const c = new Date(SHOP.cutoff + 'T23:59:59+07:00'); return !isNaN(c) && new Date() > c && !reopened(); }
+function isClosed(){ if (sheetPending) return true; return manualClosed() || roundOver(); }
 function renderClosed(){
   const el = $('#closedBar');
   if (sheetPending || !isClosed()) { el.hidden = true; return; }
   const u = untilDate();
-  let h = '<b>' + esc(t('closedTitle')) + '</b>';
+  let h = '<b>' + esc(manualClosed() ? t('closedTitle') : t('roundClosed')) + '</b>';
+  if (!manualClosed() && SHOP.ship) h += '<span>' + esc(t('roundShips')(fmtDay(SHOP.ship))) + '</span>';
   if (u && !isNaN(u)) h += '<span>' + esc(t('reopens')(u.toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }))) + '</span>';
   if (SHOP.note) h += '<span>' + esc(SHOP.note) + '</span>';
   h += '<span>' + esc(t('browseOnly')) + '</span>';
   el.innerHTML = h; el.hidden = false;
+}
+/* Round dates that still apply: once a round has ended and the shop reopened, its old dates are ignored. */
+function roundInfo(){
+  const ended = !!SHOP.cutoff && new Date() > new Date(SHOP.cutoff + 'T23:59:59+07:00');
+  return ended ? { cut: '', ship: roundOver() ? SHOP.ship : '' } : { cut: SHOP.cutoff, ship: SHOP.ship };
+}
+function renderRound(){
+  const bar = $('#roundBar'), ri = roundInfo(), shipDate = ri.ship ? fmtDay(ri.ship) : '';
+  if (sheetPending || isClosed() || (!ri.cut && !ri.ship)) bar.hidden = true;
+  else {
+    bar.innerHTML = '<b>' + esc(t('roundTitle')) + '</b>' + (ri.cut ? '<span>' + esc(t('roundCut')(fmtDay(ri.cut))) + '</span>' : '') + (shipDate ? '<span>' + esc(t('roundShips')(shipDate)) + '</span>' : '');
+    bar.hidden = false;
+  }
+  const rn = $('#roundNote'); rn.textContent = shipDate ? t('roundShips')(shipDate) : ''; rn.hidden = !shipDate;
+  $('#how').innerHTML = t('how')(CONFIG.confirmHours, shipDate).map(s => '<li>' + esc(s) + '</li>').join('');
+  $('#step4').textContent = t('step4')(CONFIG.confirmHours, shipDate);
 }
 const hasPre = () => Object.keys(qty).some(id => byId[id].status === 'pre');
 const feeText = m => {
@@ -621,8 +648,6 @@ function applyStatic(){
   document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('#how').innerHTML = t('how')(CONFIG.confirmHours).map(s => '<li>' + esc(s) + '</li>').join('');
-  $('#step4').textContent = t('step4')(CONFIG.confirmHours);
   $('#info').innerHTML = CONFIG.policies.map(p =>
     '<details><summary>' + esc(tr(p.q)) + '</summary><p>' + esc(tr(p.a).replace('{h}', CONFIG.confirmHours)) + '</p></details>'
   ).join('');
@@ -771,7 +796,8 @@ function summaryText(){
     S.recipient + ': ' + v('#fName'),
     S.phone + ': ' + v('#fPhone'),
     S.address + ': ' + v('#fAddr'),
-    S.note + ': ' + v('#fNote'), '',
+    S.note + ': ' + v('#fNote'),
+    ...(roundInfo().ship ? [S.round + ': ' + fmtDay(roundInfo().ship)] : []), '',
     S.slip
   ].join('\n');
 }
@@ -847,7 +873,7 @@ function refresh(){
   $('#barTotal').textContent = fmt(subtotal());
   $('#barCount').textContent = (isClosed() && !sheetPending) ? t('closedShort') : (n ? t('barSel')(n) : t('noItems'));
   $('#openCart').disabled = n === 0 || isClosed();
-  renderClosed();
+  renderClosed(); renderRound();
   if (!$('#sheet').hidden) {
     renderLines();
     if (n === 0) closeCart();
@@ -967,13 +993,15 @@ function parseDate(v){
 }
 const okImg = p => /^(https:\/\/|img\/)/.test(p) && p.indexOf('..') < 0;
 function applySheet(rows){
-  const list = [], shop = { closed: false, until: '', note: '' }, used = {};
+  const list = [], shop = { closed: false, until: '', note: '', cutoff: '', ship: '' }, used = {};
   rows.slice(1).forEach(r => {
     const c = i => String(r[i] == null ? '' : r[i]).trim();
     const type = c(0).toLowerCase();
     if (type === 'ร้าน' || type === 'shop') {
       const k = c(1).toLowerCase(), v = c(8);
-      if (/วันที่|อีกครั้ง|until|date/.test(k)) shop.until = parseDate(v);
+      if (/ปิดรับ.*(วัน|ถึง)|cutoff|deadline|close.*date/.test(k)) shop.cutoff = parseDate(v);
+      else if (/จัดส่ง|ship/.test(k)) shop.ship = parseDate(v);
+      else if (/วันที่|อีกครั้ง|until|date/.test(k)) shop.until = parseDate(v);
       else if (/ข้อความ|note/.test(k)) shop.note = v.slice(0, 140);
       else if (/ปิดรับ|closed/.test(k)) shop.closed = !/ไม่|no|false|^0$/i.test(v) && /ใช่|yes|true|1|✓|ปิด/i.test(v);
       return;
