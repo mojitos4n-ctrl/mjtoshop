@@ -233,6 +233,9 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
 .round[hidden]{display:none!important}
 .round b{display:block;font-family:var(--font-display);font-size:1rem}
 .round span{display:block;overflow-wrap:anywhere;font-size:.9rem}
+.is-closed .onlyopen{display:none}
+.cartclosed{margin:0 0 12px;padding:10px 12px;border:2px solid var(--ink);background:var(--y);font-weight:700}
+.cartclosed[hidden]{display:none!important}
 .closed[hidden]{display:none!important}
 .closed b{display:block;font-family:var(--font-display);font-size:1.05rem;color:var(--y)}
 .closed span{display:block;overflow-wrap:anywhere}
@@ -324,6 +327,7 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
       <button class="xbtn" id="closeCart" type="button" data-i18n-aria="closeCart">✕</button>
     </div>
     <div class="pad">
+      <p class="cartclosed" id="cartClosed" hidden data-i18n="cartClosed"></p>
       <p class="orderno"><span data-i18n="orderNo"></span> <b id="orderNo"></b></p>
 
       <div class="sec"><h3 data-i18n="hItems"></h3><div id="lines"></div>
@@ -331,9 +335,9 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
         <div style="margin-top:10px"><button class="btn small" id="clearCart" type="button" data-i18n="clearCart"></button></div>
       </div>
 
-      <div class="sec"><h3 data-i18n="hShip"></h3><div id="ship"></div><p class="hint" id="roundNote" hidden></p></div>
+      <div class="sec onlyopen"><h3 data-i18n="hShip"></h3><div id="ship"></div><p class="hint" id="roundNote" hidden></p></div>
 
-      <div class="sec"><h3 data-i18n="hDetails"></h3>
+      <div class="sec onlyopen"><h3 data-i18n="hDetails"></h3>
         <label class="fld" for="fName"><span data-i18n="fName"></span><input id="fName" type="text" autocomplete="name"><small class="err" hidden data-i18n="required"></small></label>
         <label class="fld" for="fPhone"><span data-i18n="fPhone"></span><input id="fPhone" type="tel" autocomplete="tel" inputmode="tel"><small class="err" hidden data-i18n="required"></small></label>
         <label class="fld" for="fAddr"><span data-i18n="fAddr"></span><textarea id="fAddr" autocomplete="street-address"></textarea><small class="err" hidden data-i18n="required"></small></label>
@@ -351,14 +355,14 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
         <p class="hint congrats-in" id="congrats" hidden></p>
       </div>
 
-      <div class="sec"><h3 data-i18n="hTransfer"></h3><div class="pay" id="pay"></div></div>
+      <div class="sec onlyopen"><h3 data-i18n="hTransfer"></h3><div class="pay" id="pay"></div></div>
 
-      <div class="sec"><h3 data-i18n="hProof"></h3>
+      <div class="sec onlyopen"><h3 data-i18n="hProof"></h3>
         <label class="fld" for="fGank"><span data-i18n="fGank"></span><input id="fGank" type="text" autocomplete="off"><small class="err" hidden data-i18n="required"></small></label>
         <label class="fld" for="fRef"><span data-i18n="fRef"></span><input id="fRef" type="text" autocomplete="off"></label>
       </div>
 
-      <div class="sec"><h3 data-i18n="hHow"></h3>
+      <div class="sec onlyopen"><h3 data-i18n="hHow"></h3>
         <ol class="steps">
           <li data-i18n="step1"></li>
           <li data-i18n="step2"></li>
@@ -367,12 +371,12 @@ textarea.out{width:100%;min-height:260px;padding:10px 12px;border:2px solid var(
         </ol>
       </div>
 
-      <div class="sec"><h3 data-i18n="hSummary"></h3>
+      <div class="sec onlyopen"><h3 data-i18n="hSummary"></h3>
         <textarea class="out" id="summary" readonly data-i18n-aria="hSummary"></textarea>
         <div style="margin-top:12px"><button class="btn" id="copySummary" type="button" data-i18n="copySummary"></button></div>
       </div>
 
-      <div class="sec"><h3 data-i18n="hSend"></h3><div class="pay" id="send"></div></div>
+      <div class="sec onlyopen"><h3 data-i18n="hSend"></h3><div class="pay" id="send"></div></div>
     </div>
   </div>
 </div>
@@ -462,7 +466,7 @@ const TEXT = {
     barSel: n => n + (n === 1 ? ' item' : ' items') + ' selected (shipping not included)',
     search: 'Search design name', noResults: 'No designs match your search.',
     closedTitle: 'Orders are closed for now', reopens: d => 'Reopens on ' + d, closedShort: 'Orders closed for now', browseOnly: 'You can still look around.',
-    sold: 'Sold out', setTab: 'Set', roundTitle: 'Current order round', roundCut: d => 'Order by ' + d, roundShips: d => 'All orders ship together on ' + d, roundClosed: 'This round is closed', setFree: 'free shipping', setTitle: 'Set of 3 · free shipping', setSub: 'mjto die-cut + sticker sheet + keychain for ฿235 (save ฿15)', setName: 'mjto set', setTag: 'Set', setInc: 'Includes: mjto die-cut, sticker sheet, keychain', congrats: (d, f) => 'Congrats! Promo applied: you save ' + fmt(d) + (f ? ' and shipping is free.' : '.'), congratsShip: 'Congrats! Shipping is free.', preTabTitle: 'All pre-order items', preTabSub: 'From every category · ships after production is finished', pre: 'Pre-order', viewPhotos: 'View photos of ', photoN: 'Photo ', photosLabel: 'Photos', closePhotos: 'Close photos', prevPhoto: 'Previous photo', nextPhoto: 'Next photo',
+    sold: 'Sold out', setTab: 'Set', cartClosed: 'Orders are closed right now. Your items are saved here, and you can check out when the shop reopens.', roundTitle: 'Current order round', roundCut: d => 'Order by ' + d, roundShips: d => 'All orders ship together on ' + d, roundClosed: 'This round is closed', setFree: 'free shipping', setTitle: 'Set of 3 · free shipping', setSub: 'mjto die-cut + sticker sheet + keychain for ฿235 (save ฿15)', setName: 'mjto set', setTag: 'Set', setInc: 'Includes: mjto die-cut, sticker sheet, keychain', congrats: (d, f) => 'Congrats! Promo applied: you save ' + fmt(d) + (f ? ' and shipping is free.' : '.'), congratsShip: 'Congrats! Shipping is free.', preTabTitle: 'All pre-order items', preTabSub: 'From every category · ships after production is finished', pre: 'Pre-order', viewPhotos: 'View photos of ', photoN: 'Photo ', photosLabel: 'Photos', closePhotos: 'Close photos', prevPhoto: 'Previous photo', nextPhoto: 'Next photo',
     hItems: 'Items', hShip: 'Shipping method', hDetails: 'Shipping details', hAmount: 'Amount to pay', hTransfer: 'Pay via Gank', hProof: 'After you pay',
     hHow: 'How to order', hSummary: 'Order summary', hSend: 'Send it to',
     fName: 'Recipient name', fPhone: 'Phone number', fAddr: 'Shipping address (include postal code)', fNote: 'Note (optional)', fGank: 'Your name on Gank', fRef: 'Payment time or reference (optional)', required: 'Required',
@@ -491,7 +495,7 @@ const TEXT = {
     barSel: n => 'เลือกแล้ว ' + n + ' ชิ้น (ยังไม่รวมค่าส่ง)',
     search: 'ค้นหาชื่อลาย', noResults: 'ไม่พบลายที่ค้นหา',
     closedTitle: 'ร้านปิดรับออเดอร์ชั่วคราว', reopens: d => 'เปิดรับออเดอร์อีกครั้ง ' + d, closedShort: 'ปิดรับออเดอร์ชั่วคราว', browseOnly: 'ดูสินค้าได้ตามปกติ',
-    sold: 'หมด', setTab: 'เซ็ต', roundTitle: 'รอบสั่งซื้อตอนนี้', roundCut: d => 'สั่งได้ถึงวันที่ ' + d, roundShips: d => 'จัดส่งพร้อมกันทุกออเดอร์วันที่ ' + d, roundClosed: 'รอบนี้ปิดรับออเดอร์แล้ว', setFree: 'ส่งฟรี', setTitle: 'เซ็ต 3 อย่าง · ส่งฟรี', setSub: 'สติกเกอร์ไดคัท mjto + สติกเกอร์แผ่น + พวงกุญแจ 235 บาท (ประหยัด 15 บาท)', setName: 'เซ็ต mjto', setTag: 'เซ็ต', setInc: 'ในเซ็ต: สติกเกอร์ไดคัท mjto, สติกเกอร์แผ่น, พวงกุญแจ', congrats: (d, f) => 'ยินดีด้วย! ได้ส่วนลด ' + fmt(d) + (f ? ' และส่งฟรี' : ''), congratsShip: 'ยินดีด้วย! ได้ส่งฟรี', preTabTitle: 'สินค้าพรีออเดอร์ทั้งหมด', preTabSub: 'จากทุกหมวด · จัดส่งหลังผลิตเสร็จ', pre: 'พรีออเดอร์', viewPhotos: 'ดูรูปของ ', photoN: 'รูปที่ ', photosLabel: 'รูปสินค้า', closePhotos: 'ปิดรูป', prevPhoto: 'รูปก่อนหน้า', nextPhoto: 'รูปถัดไป',
+    sold: 'หมด', setTab: 'เซ็ต', cartClosed: 'ตอนนี้ร้านปิดรับออเดอร์ สินค้าในตะกร้ายังอยู่ครบ กลับมาชำระเงินได้เมื่อร้านเปิดอีกครั้ง', roundTitle: 'รอบสั่งซื้อตอนนี้', roundCut: d => 'สั่งได้ถึงวันที่ ' + d, roundShips: d => 'จัดส่งพร้อมกันทุกออเดอร์วันที่ ' + d, roundClosed: 'รอบนี้ปิดรับออเดอร์แล้ว', setFree: 'ส่งฟรี', setTitle: 'เซ็ต 3 อย่าง · ส่งฟรี', setSub: 'สติกเกอร์ไดคัท mjto + สติกเกอร์แผ่น + พวงกุญแจ 235 บาท (ประหยัด 15 บาท)', setName: 'เซ็ต mjto', setTag: 'เซ็ต', setInc: 'ในเซ็ต: สติกเกอร์ไดคัท mjto, สติกเกอร์แผ่น, พวงกุญแจ', congrats: (d, f) => 'ยินดีด้วย! ได้ส่วนลด ' + fmt(d) + (f ? ' และส่งฟรี' : ''), congratsShip: 'ยินดีด้วย! ได้ส่งฟรี', preTabTitle: 'สินค้าพรีออเดอร์ทั้งหมด', preTabSub: 'จากทุกหมวด · จัดส่งหลังผลิตเสร็จ', pre: 'พรีออเดอร์', viewPhotos: 'ดูรูปของ ', photoN: 'รูปที่ ', photosLabel: 'รูปสินค้า', closePhotos: 'ปิดรูป', prevPhoto: 'รูปก่อนหน้า', nextPhoto: 'รูปถัดไป',
     hItems: 'รายการสินค้า', hShip: 'วิธีจัดส่ง', hDetails: 'ข้อมูลจัดส่ง', hAmount: 'ยอดที่ต้องชำระ', hTransfer: 'ชำระเงินผ่าน Gank', hProof: 'หลังชำระเงินแล้ว',
     hHow: 'วิธีสั่งซื้อ', hSummary: 'สรุปออเดอร์', hSend: 'ส่งออเดอร์ที่',
     fName: 'ชื่อผู้รับ', fPhone: 'เบอร์โทร', fAddr: 'ที่อยู่จัดส่ง (พร้อมรหัสไปรษณีย์)', fNote: 'หมายเหตุ (ไม่บังคับ)', fGank: 'ชื่อของคุณบน Gank', fRef: 'เวลาที่ชำระหรือเลขอ้างอิง (ไม่บังคับ)', required: 'จำเป็นต้องกรอก',
@@ -558,6 +562,24 @@ function subsOf(gid){
   return out;
 }
 const qty = {};
+/* The cart is kept in this browser, so it survives a reload or the shop closing. Saved ids are matched once the sheet has loaded. */
+const CART_KEY = 'mjto.cart.v1';
+let pendingSaved = {};
+try {
+  const sv = JSON.parse(localStorage.getItem(CART_KEY) || 'null');
+  if (sv && sv.q && Date.now() - (sv.t || 0) < 30 * 864e5) pendingSaved = sv.q;
+} catch (e) {}
+function restoreCart(){
+  Object.keys(pendingSaved).forEach(id => {
+    const n = Number(pendingSaved[id]);
+    if (byId[id] && byId[id].status !== 'sold' && n >= 1 && n <= 99 && !(id in qty)) qty[id] = Math.floor(n);
+    if (byId[id]) delete pendingSaved[id];
+  });
+}
+function persistCart(){
+  try { localStorage.setItem(CART_KEY, JSON.stringify({ t: Date.now(), q: Object.assign({}, pendingSaved, qty) })); } catch (e) {}
+}
+restoreCart();
 let active = CONFIG.groups[0].id;
 let activeSub = 'all';
 let query = '';
@@ -764,7 +786,7 @@ function renderLines(){
       '<small>' + esc(tr(g.label)) + ' · ' + fmt(x.price) + ' × ' + qty[id] + '</small></div>' +
       '<div class="amt">' + fmt(x.price * qty[id]) + '</div>' +
       '<div class="stepper"><button type="button" data-act="minus" data-id="' + id + '" aria-label="' + esc(t('decrease') + tr(x.name)) + '">−</button><output>' + qty[id] + '</output>' +
-      '<button type="button" class="plus" data-act="plus" data-id="' + id + '" aria-label="' + esc(t('increase') + tr(x.name)) + '">+</button></div></div>';
+      '<button type="button" class="plus" data-act="plus" data-id="' + id + '" aria-label="' + esc(t('increase') + tr(x.name)) + '"' + (isClosed() ? ' disabled' : '') + '>+</button></div></div>';
   }).join('') : '<div class="empty">' + esc(t('noItems')) + '</div>';
   $('#preNote').hidden = !hasPre();
   $('#clearCart').hidden = ids.length === 0;
@@ -872,8 +894,10 @@ function refresh(){
   const n = itemsQty();
   $('#barTotal').textContent = fmt(subtotal());
   $('#barCount').textContent = (isClosed() && !sheetPending) ? t('closedShort') : (n ? t('barSel')(n) : t('noItems'));
-  $('#openCart').disabled = n === 0 || isClosed();
-  renderClosed(); renderRound();
+  $('#openCart').disabled = n === 0;
+  renderClosed(); renderRound(); persistCart();
+  $('#sheet').classList.toggle('is-closed', isClosed() && !sheetPending);
+  $('#cartClosed').hidden = !(isClosed() && !sheetPending);
   if (!$('#sheet').hidden) {
     renderLines();
     if (n === 0) closeCart();
@@ -1019,6 +1043,7 @@ function applySheet(rows){
   });
   if (!list.length) return false;
   setItems(list); Object.assign(SHOP, shop);
+  restoreCart(); pendingSaved = {};
   Object.keys(qty).forEach(k => { if (!byId[k] || byId[k].status === 'sold') delete qty[k]; });
   if (lbId && lbId !== SETID && !byId[lbId]) closeLb();
   if (activeSub !== 'all' && !subsOf(active).some(x => x.id === activeSub)) activeSub = 'all';
