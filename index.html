@@ -128,6 +128,7 @@ button.media{cursor:zoom-in}
 .bar-sum .congrats{color:var(--blue)}
 .congrats{display:block;color:var(--blue);font-weight:700;font-size:.78rem;line-height:1.3}
 .congrats[hidden]{display:none!important}
+.contact .mail{-webkit-user-select:text;user-select:text}
 .contact a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .dsc{color:var(--blue);font-weight:700}
 .gank{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
@@ -625,7 +626,7 @@ function applyStatic(){
   $('#info').innerHTML = CONFIG.policies.map(p =>
     '<details><summary>' + esc(tr(p.q)) + '</summary><p>' + esc(tr(p.a).replace('{h}', CONFIG.confirmHours)) + '</p></details>'
   ).join('');
-  $('#contact').innerHTML = '<span>' + esc(t('contactLabel')) + '</span><a href="mailto:' + esc(CONFIG.orders.email) + '">' + esc(CONFIG.orders.email) + '</a><a href="' + esc(CONFIG.orders.xUrl) + '" target="_blank" rel="noopener">X ' + esc(CONFIG.orders.x) + '</a>';
+  $('#contact').innerHTML = '<span>' + esc(t('contactLabel')) + '</span><span class="mail">' + esc(CONFIG.orders.email) + '</span><a href="' + esc(CONFIG.orders.xUrl) + '" target="_blank" rel="noopener">X ' + esc(CONFIG.orders.x) + '</a>';
   $('#orderNo').textContent = orderId;
   $('#clearCart').textContent = t('clearCart');
 }
